@@ -3,9 +3,6 @@ dist
 .next
 out
 build
-.env
-.env.local
-.env*.local
 *.tsbuildinfo
 *.log
 backend/uploads/*

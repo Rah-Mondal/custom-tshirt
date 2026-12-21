@@ -15,6 +15,8 @@ export interface TshirtCanvasProps {
   /** Dashed guide showing the printable window (customiser only). */
   showPrintArea?: boolean;
   className?: string;
+  /** Worn on a model: drop the floor shadow under the tee. */
+  hideGround?: boolean;
   /** Absolutely positioned extras rendered on top of the print area. */
   overlay?: ReactNode;
   /** Receives the measured pixel box of the print area whenever it changes. */
@@ -37,6 +39,7 @@ export function TshirtCanvas({
   mockupUrl,
   showPrintArea = false,
   className,
+  hideGround,
   overlay,
   onPrintAreaResize,
   printAreaRef,
@@ -79,7 +82,7 @@ export function TshirtCanvas({
           draggable={false}
         />
       ) : (
-        <TshirtShape colorHex={colorHex} side={side} className="absolute inset-0 h-full w-full" />
+        <TshirtShape colorHex={colorHex} side={side} hideGround={hideGround} className="absolute inset-0 h-full w-full" />
       )}
 
       <div
@@ -98,6 +101,18 @@ export function TshirtCanvas({
         {visible.map((layer) => (
           <LayerView key={layer.id} layer={layer} areaSize={areaSize} />
         ))}
+        {/* Fabric light/shade over the print so artwork looks printed, not pasted */}
+        {visible.length > 0 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              mixBlendMode: 'multiply',
+              background:
+                'linear-gradient(90deg, rgba(0,0,0,.14) 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,0) 72%, rgba(0,0,0,.18) 100%), linear-gradient(180deg, rgba(255,255,255,0) 60%, rgba(0,0,0,.08) 100%)',
+            }}
+          />
+        )}
         {overlay}
       </div>
     </div>

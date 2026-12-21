@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { Heart, Layers, Minus, Palette, Plus, Shield, Truck } from 'lucide-react';
 import { apiPost, errorMessage } from '@/lib/api';
 import { Product, Template } from '@/lib/types';
+import { ModelPreview, PreviewMode, PreviewModeToggle } from '@/components/tshirt/ModelPreview';
 import { TshirtCanvas } from '@/components/tshirt/TshirtCanvas';
 import { ColorSwatches, Price, SizePicker, Spinner } from '@/components/ui';
 import { useAuthStore } from '@/store/auth';
@@ -23,6 +24,7 @@ export function TemplateDetail({ template, product }: { template: Template; prod
 
   const [colorId, setColorId] = useState<number | null>(template.colorId ?? product.colors[0]?.id ?? null);
   const [size, setSize] = useState<string | null>(null);
+  const [view, setView] = useState<PreviewMode>('flat');
   const [quantity, setQuantity] = useState(1);
   const [side, setSide] = useState<'front' | 'back'>('front');
   const [adding, setAdding] = useState(false);
@@ -102,13 +104,23 @@ export function TemplateDetail({ template, product }: { template: Template; prod
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
         <div>
           <div className="overflow-hidden rounded-2xl border border-paper-line bg-paper-sunk">
-            <TshirtCanvas
-              colorHex={color?.colorHex ?? template.colorHex ?? '#FFFFFF'}
-              side={side}
-              printArea={side === 'front' ? product.printAreaFront : product.printAreaBack}
-              layers={template.layers}
-              mockupUrl={side === 'front' ? color?.frontImage : color?.backImage}
-            />
+            {view === 'model' ? (
+              <ModelPreview
+                colorHex={color?.colorHex ?? template.colorHex ?? '#FFFFFF'}
+                side={side}
+                printArea={side === 'front' ? product.printAreaFront : product.printAreaBack}
+                layers={template.layers}
+                className="max-w-sm"
+              />
+            ) : (
+              <TshirtCanvas
+                colorHex={color?.colorHex ?? template.colorHex ?? '#FFFFFF'}
+                side={side}
+                printArea={side === 'front' ? product.printAreaFront : product.printAreaBack}
+                layers={template.layers}
+                mockupUrl={side === 'front' ? color?.frontImage : color?.backImage}
+              />
+            )}
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3">
@@ -129,6 +141,7 @@ export function TemplateDetail({ template, product }: { template: Template; prod
                 </button>
               ))}
             </div>
+            <PreviewModeToggle value={view} onChange={setView} />
             <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
               <Layers className="h-3.5 w-3.5" />
               {template.layers.length} layer{template.layers.length === 1 ? '' : 's'}

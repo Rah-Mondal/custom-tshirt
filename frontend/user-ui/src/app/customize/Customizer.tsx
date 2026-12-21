@@ -20,6 +20,7 @@ import { apiGet, apiList, apiPost, errorMessage } from '@/lib/api';
 import { Customization, Design, DesignLayer, Product, Template } from '@/lib/types';
 import { formatMoney } from '@/lib/format';
 import { CanvasStage } from '@/components/customizer/CanvasStage';
+import { ModelPreview, PreviewMode, PreviewModeToggle } from '@/components/tshirt/ModelPreview';
 import { DesignPicker } from '@/components/customizer/DesignPicker';
 import { LayerList } from '@/components/customizer/LayerList';
 import { TextPanel } from '@/components/customizer/TextPanel';
@@ -57,6 +58,7 @@ export function Customizer() {
   const [size, setSize] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [tab, setTab] = useState<Tab>('designs');
+  const [view, setView] = useState<PreviewMode>('flat');
 
   const [extraPrice, setExtraPrice] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -488,13 +490,26 @@ export function Customizer() {
                   </button>
                 ))}
               </div>
-              <p className="hidden text-xs text-ink-muted sm:block">
-                Everything inside the dashed box gets printed
-              </p>
+              <PreviewModeToggle
+                value={view}
+                onChange={(mode) => {
+                  setView(mode);
+                  setSelectedId(null);
+                }}
+              />
             </div>
 
             <div className="bg-paper-sunk p-4 sm:p-8">
               <div className="mx-auto max-w-lg">
+                {view === 'model' ? (
+                  <ModelPreview
+                    colorHex={color?.colorHex ?? '#FFFFFF'}
+                    side={side}
+                    printArea={printArea}
+                    layers={layers}
+                    className="max-w-sm"
+                  />
+                ) : (
                 <CanvasStage
                   colorHex={color?.colorHex ?? '#FFFFFF'}
                   mockupUrl={side === 'front' ? color?.frontImage : color?.backImage}
@@ -507,6 +522,7 @@ export function Customizer() {
                   onDelete={deleteLayer}
                   onCommit={() => undefined}
                 />
+                )}
               </div>
             </div>
           </div>

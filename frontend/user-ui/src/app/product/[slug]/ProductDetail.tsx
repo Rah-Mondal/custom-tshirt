@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { Check, Heart, Minus, Palette, Plus, Shield, Truck } from 'lucide-react';
 import { errorMessage, apiPost } from '@/lib/api';
 import { Product, Template } from '@/lib/types';
+import { ModelPreview, PreviewMode, PreviewModeToggle } from '@/components/tshirt/ModelPreview';
 import { TshirtCanvas } from '@/components/tshirt/TshirtCanvas';
 import { TemplateCard } from '@/components/catalog/TemplateCard';
 import { ColorSwatches, Price, SectionHeading, SizePicker, Spinner } from '@/components/ui';
@@ -22,6 +23,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
   const [size, setSize] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [side, setSide] = useState<'front' | 'back'>('front');
+  const [view, setView] = useState<PreviewMode>('flat');
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -106,14 +108,24 @@ export function ProductDetail({ product, related }: { product: Product; related:
         {/* ------------------------------ preview ------------------------------ */}
         <div>
           <div className="overflow-hidden rounded-2xl border border-paper-line bg-paper-sunk">
-            <TshirtCanvas
-              colorHex={color?.colorHex ?? '#FFFFFF'}
-              side={side}
-              printArea={side === 'front' ? product.printAreaFront : product.printAreaBack}
-              layers={[]}
-              mockupUrl={side === 'front' ? color?.frontImage : color?.backImage}
-              showPrintArea
-            />
+            {view === 'model' ? (
+              <ModelPreview
+                colorHex={color?.colorHex ?? '#FFFFFF'}
+                side={side}
+                printArea={side === 'front' ? product.printAreaFront : product.printAreaBack}
+                layers={[]}
+                className="max-w-sm"
+              />
+            ) : (
+              <TshirtCanvas
+                colorHex={color?.colorHex ?? '#FFFFFF'}
+                side={side}
+                printArea={side === 'front' ? product.printAreaFront : product.printAreaBack}
+                layers={[]}
+                mockupUrl={side === 'front' ? color?.frontImage : color?.backImage}
+                showPrintArea
+              />
+            )}
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3">
@@ -131,9 +143,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
                 </button>
               ))}
             </div>
-            <p className="text-xs text-ink-muted">
-              The dashed box is the printable area on this tee.
-            </p>
+            <PreviewModeToggle value={view} onChange={setView} />
           </div>
         </div>
 
