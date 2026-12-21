@@ -1,0 +1,16 @@
+node_modules
+dist
+.next
+out
+build
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+*.log
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/invoices/*
+!backend/invoices/.gitkeep
+.DS_Store
+Thumbs.db

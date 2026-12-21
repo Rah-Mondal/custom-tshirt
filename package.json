@@ -1,0 +1,15 @@
+{
+  "name": "custom-tshirt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Custom t-shirt ecommerce platform — Express/TypeScript API, Next.js storefront and Next.js admin panel",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend/user-ui install && npm --prefix frontend/admin-ui install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:user": "npm --prefix frontend/user-ui run dev",
+    "dev:admin": "npm --prefix frontend/admin-ui run dev",
+    "seed": "npm --prefix backend run seed",
+    "build": "npm --prefix backend run build && npm --prefix frontend/user-ui run build && npm --prefix frontend/admin-ui run build",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend/user-ui run typecheck && npm --prefix frontend/admin-ui run typecheck"
+  }
+}
