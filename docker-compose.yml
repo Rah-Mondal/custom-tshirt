@@ -1,0 +1,100 @@
+# Production stack:  teeverse.in · admin.teeverse.in · api.teeverse.in
+#   docker compose up -d --build
+# Caddy terminates HTTPS (free Let's Encrypt certificates, renewed automatically).
+name: teeverse
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      STORE_DOMAIN: ${STORE_DOMAIN}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - user-ui
+      - admin-ui
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: custom_tshirt
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+      # Runs only the first time, while the data volume is still empty.
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: custom_tshirt
+      API_PUBLIC_URL: https://${API_DOMAIN}
+      USER_APP_URL: https://${STORE_DOMAIN}
+      ADMIN_APP_URL: https://${ADMIN_DOMAIN}
+      CORS_ORIGINS: https://${STORE_DOMAIN},https://www.${STORE_DOMAIN},https://${ADMIN_DOMAIN}
+    volumes:
+      - uploads:/app/uploads
+      - invoices:/app/invoices
+    depends_on:
+      db:
+        condition: service_healthy
+
+  user-ui:
+    build:
+      context: ./frontend/user-ui
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_SOCKET_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_SITE_URL: https://${STORE_DOMAIN}
+        NEXT_PUBLIC_RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID}
+        NEXT_PUBLIC_STORE_NAME: ${STORE_NAME}
+        NEXT_PUBLIC_STORE_TAGLINE: ${STORE_TAGLINE:-Wear what you imagine}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${STORE_EMAIL}
+        NEXT_PUBLIC_SUPPORT_PHONE: ${STORE_PHONE}
+        NEXT_PUBLIC_CURRENCY_SYMBOL: "₹"
+    restart: unless-stopped
+
+  admin-ui:
+    build:
+      context: ./frontend/admin-ui
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_SOCKET_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_STORE_URL: https://${STORE_DOMAIN}
+        NEXT_PUBLIC_STORE_NAME: ${STORE_NAME}
+        NEXT_PUBLIC_CURRENCY_SYMBOL: "₹"
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  uploads:
+  invoices:
+  caddy_data:
+  caddy_config:

@@ -4,6 +4,7 @@ const { hostname, protocol, port } = new URL(apiUrl);
 
 const nextConfig = {
   reactStrictMode: true,
+  output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   images: {
     // Product shots, design artwork and canvas previews are served by the API.
     remotePatterns: [

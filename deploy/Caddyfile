@@ -1,0 +1,25 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# Storefront — teeverse.in  (www redirects to the bare domain)
+{$STORE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy user-ui:3000
+}
+
+www.{$STORE_DOMAIN} {
+	redir https://{$STORE_DOMAIN}{uri} permanent
+}
+
+# Admin panel — admin.teeverse.in
+{$ADMIN_DOMAIN} {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy admin-ui:3000
+}
+
+# API, uploaded images, invoices, socket.io — api.teeverse.in
+{$API_DOMAIN} {
+	reverse_proxy backend:5000
+}
